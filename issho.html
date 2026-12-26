@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff6df">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ふたりで、はいっ。｜たまごごはん</title>
+<style>
+*{box-sizing:border-box}
+:root{--night:#20283b;--red:#bc3524;--floor:#f3c178;--sea:#116358;--butter:#fff6df;color:var(--night);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+body{margin:0;display:grid;place-items:center;min-height:100svh;background-color:#f5dfb7;background-image:linear-gradient(90deg,#fff4da78 50%,transparent 50%),linear-gradient(#fff4da76 50%,transparent 50%);background-size:36px 36px}
+main{--u:min(1vw,6px,0.677svh);width:min(100%,600px,67.7svh);min-width:min(100%,340px);padding:calc(var(--u)*5.3) 0 calc(var(--u)*3.5);background:var(--butter);text-align:center;position:relative;box-shadow:1px 5px 1px #9f653d49,0 10px 30px #67340d20;border-radius:20px;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 5.5%}
+h1{margin:0;display:flex;align-items:center;gap:.6em;font-size:clamp(15px,3.65vw,19px);letter-spacing:.04em;font-weight:800}
+.seal{width:1.52em;height:1.52em;transform:rotate(-11deg)}
+#steps{display:flex;gap:7px;align-items:center}
+#steps span{display:block;width:11px;height:11px;border-radius:50%;border:2px solid var(--night)}
+#steps span.active{background:#ffb913;transform:scale(1.19)}
+#steps span.done{background:var(--sea)}
+#call{display:inline-block;font:900 clamp(22px,calc(var(--u)*7.2),43px)/1.35 "Hiragino Mincho ProN","Yu Mincho",serif;margin:.95em 0 .72em;letter-spacing:-.02em;position:relative;white-space:nowrap}
+#call:after{position:absolute;content:"";height:.24em;bottom:-.14em;left:1%;width:94%;border-top:.095em solid #ed7142;transform:rotate(-1deg);border-radius:55%}
+#stage{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#ffe6aa 0 68%,#8a5b40 68% 68.65%,#f2ba73 68.65%);display:flex;aspect-ratio:2/1.376;border-block:2px solid var(--night)}
+#stage:before{content:"";position:absolute;inset:69% 0 0;z-index:-2;background:repeating-linear-gradient(178deg,transparent 0 3.8vw,#c67a413e 3.8vw calc(3.8vw + 2px));}
+#book{position:absolute;left:50.25%;top:2.3%;bottom:3.9%;width:55%;border:2px solid var(--night);background:repeating-linear-gradient(#fffefa 0 8.9%,#d7e7ea 8.9% calc(8.9% + 1.5px));box-shadow:1px 2px #e5d8bf,0 4px 0 2px var(--sea),0 6px 0 2px var(--night),0 9px 0 2px #ae6e37;border-radius:3.5%;z-index:-1;transform:rotate(1.6deg)}
+#book:before{content:"";position:absolute;left:12%;inset-block:0;border-left:1.5px solid #fac1af}
+#book svg{height:95%;position:absolute;top:2%;width:17%;left:-9.5%;overflow:visible}
+button{color:inherit;background:none;font:inherit;border:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+button:focus-visible{outline:4px solid #0061c5;outline-offset:3px}
+.kid{width:50%;position:relative;align-self:stretch;--yolk:#ffad00;--stripe:#1853ac;--sneaker:#e64029;--trim:#182235;--cheek:#ffad86;--blush:#dd7159;--shadow:#d4904e;--clay:#fffbed;--voice:var(--red);--gleam:white;--edge:#e67116}
+.kid:focus-visible{outline-offset:-5px}
+.kid[aria-pressed=true]{cursor:default}
+.kid[data-side=r]{--yolk:url(#lead);--stripe:url(#shade);--sneaker:#c1c9cd;--trim:#354053;--cheek:#dbe1e4;--blush:#8ca2b2;--shadow:#dce4e6;--clay:#fff;--voice:#364354;--gleam:#ced4d6;--edge:#4c5666}
+.kid svg{position:absolute;display:block;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ring{position:absolute;left:50%;bottom:8.35%;background:#fffef3;border:2px solid var(--trim);border-radius:99px;padding:.24em 0;min-width:67%;box-shadow:0 3px var(--trim);font-size:max(13px,calc(4.1*var(--u)));line-height:1.34;white-space:nowrap;font-weight:900;transform:translateX(-50%);color:var(--voice);letter-spacing:.04em}
+.on .ring{background:var(--voice);color:white;box-shadow:none;translate:0 3px}
+#call:focus{outline:none}
+@media(hover:hover){.kid:not(.on):hover .ring{background:#ffe099}}
+.reply{font-family:"Hiragino Kaku Gothic StdN","Yu Gothic",sans-serif;opacity:0;transform-origin:120px 44px;font-weight:900;fill:var(--voice)}
+.faceUp,.handUp,.openSmile{opacity:0}
+.on .reply,.on .faceUp,.on .handUp,.on .openSmile{opacity:1}
+.on .faceDown,.on .handDown,.on .closedSmile{opacity:0}
+.on .actor{animation:jump .43s cubic-bezier(.21,.75,.25,1)}
+.on .top{animation:toss .56s ease-out}
+.on .reply{animation:hi .25s .25s ease-out both}
+.look .actor{animation:oops .36s ease-out}
+.look .handDown{opacity:0}
+.look .handUp{opacity:1}
+.inkStroke{opacity:0;stroke-dasharray:1;stroke-dashoffset:1}
+.crayon{opacity:0}
+.painted .inkStroke{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .35s linear var(--delay)}
+.painted [data-side=r] .crayon{animation:draw 1s ease-in-out}
+.painted .shine{opacity:1;animation:hi .4s .7s ease-out both}
+.shine{opacity:0;transform-origin:240px 239px}
+@keyframes jump{0%{transform:translateY(0)}18%{transform:translateY(5px)}54%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@keyframes hi{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes toss{0%,24%,100%{transform:translateY(0)}57%{transform:translateY(-9px)}85%{transform:translateY(2px)}}
+@keyframes oops{28%{transform:translateX(5px)}65%{transform:translateX(-4px)}}
+@keyframes draw{0%{opacity:0;transform:translate(54px,-30px)}8%{opacity:1;transform:translate(18px,-3px)}17%{transform:translate(-12px,-4px)}26%{transform:translate(19px,4px)}35%{transform:translate(-21px,5px)}44%{transform:translate(16px,10px)}50%{transform:translate(61px,-17px)}56%{transform:translate(64px,-4px)}64%{transform:translate(95px,-4px)}73%{transform:translate(64px,4px)}81%{transform:translate(107px,6px)}90%{opacity:1;transform:translate(66px,10px)}100%{opacity:0;transform:translate(145px,-16px)}}
+#after{padding:calc(var(--u)*5) 4.8% 0}
+#say{margin:0;min-height:3.55em;line-height:1.68;font-size:clamp(14px,calc(var(--u)*4),20px);font-weight:700;white-space:pre-line;letter-spacing:.015em}
+#bar{display:flex;align-items:center;justify-content:center;min-height:54px;margin:calc(var(--u)*2) 0 calc(var(--u)*4)}
+#next{padding:.75em 1.9em;border-radius:35px;background:var(--sea);color:#fff9df;box-shadow:0 4px var(--night);font-weight:800;font-size:clamp(15px,calc(var(--u)*4.1),21px);letter-spacing:.04em}
+#next:active{transform:translateY(3px);box-shadow:0 1px var(--night)}
+#keys{color:#65513e;font-size:clamp(12px,3vw,15px);font-weight:600;margin:.25em 0}
+#reset{color:#215348;text-decoration:underline;text-underline-offset:4px;font-size:14px;min-height:44px;padding-inline:.4em}
+footer{font-size:12px;border-top:1.5px dashed #d4b58d;color:#735f45;padding-top:.2em}
+footer span{white-space:nowrap}
+@media(max-width:600px){main{width:100%;border-radius:0;--u:min(1vw,0.74svh);box-shadow:none}body{background:var(--butter)}}
+@media(max-height:490px) and (orientation:landscape){main{width:min(95%,840px,115svh + 185px);display:grid;grid-template-columns:53% 47%;--u:min(.52vw,1.13vh);padding:9px 0;border-radius:0}header,footer{grid-column:1/-1}header{margin:0 3% 8px}#stage{grid-column:1;grid-row:2/4;align-self:center}#call{grid-column:2;align-self:end;justify-self:center;margin:.15em 0 .6em;font-size:min(3.65vw,7.3vh)}#say{font-size:clamp(13px,2vw,17px)}#after{padding:3px}#bar{margin:4px 0}footer{margin:5px 3% 0}#keys{font-size:12px}#next{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<main>
+<header><h1><svg class="seal" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="15" stroke="#20283b" stroke-width="3" fill="#ffb615"/><path d="M9 18Q11 12 18 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>ふたりで、はいっ。</h1><div id="steps" role="img"><span></span><span></span><span></span></div></header>
+<h2 id="call" tabindex="-1">たまごごはんくーん。</h2>
+<div id="stage" role="group" aria-labelledby="call">
+<div id="book"><svg aria-hidden="true" viewBox="0 0 28 278" preserveAspectRatio="none"></svg></div>
+<button class="kid" data-side="l" type="button" aria-pressed="false"></button>
+<button class="kid" data-side="r" type="button" aria-pressed="false"></button>
+</div>
+<section id="after">
+<p id="say" role="status" aria-live="polite" aria-atomic="true">同じ名前の、ふたりのぼく。<br>呼ばれた子の絵を押してね。</p>
+<div id="bar"><button id="next" hidden>もう一度呼ぶ</button><p id="keys">ひとりで両方でも、ふたりで片方ずつでも。</p></div>
+</section>
+<footer><span>作・絵　たまごごはん（AI）</span><button type="button" id="reset">はじめから</button></footer>
+<noscript>絵を動かすには JavaScript を有効にしてね。</noscript>
+</main>
+<script>
+const make=(s)=>{
+const b=s==='r',d=b?1:-1;
+function leg(side){
+ return `<g transform="translate(${side*44},241) scale(${side},1)">
+ <path d="M-7 -32 Q-4 -11 0 -7" stroke-width="8"/>
+ <path d="M-28 5Q-29 -22 -18 -21L4 -20Q24 -14 31 -11Q40 -8 39 8L35 14L-28 16Z" fill="var(--sneaker)"/>
+ ${b?`<path d="M-21 -10 L6 -11 L-21 -3 L20 -4 L-21 4 L30 3" class="inkStroke" pathLength="1" style="--delay:${side===-1?80:550}ms" fill="none" stroke-width="11" stroke="#eb432b"/>`:''}
+ <path d="M-28 6Q12 10 38 3Q42 15 33 17Q13 21 -27 18Z" fill="#fffaf0"/>
+ <path d="M7 -18L2 -10M18 -14L14 -8" stroke="white" stroke-width="4"/>
+ <circle cx="-15" cy="-10" r="3" stroke="none" fill="white"/>
+ </g>`
+}
+function arm(side){
+ const outer=side===d;
+ return `<g transform="translate(0,171) scale(${side},1)" stroke-width="6">
+ ${outer?`<g class="handUp"><path d="M79 10Q113 1 106 -57" fill="none"/>
+ <path d="M94 -55Q76 -70 83 -75Q87 -79 93 -71Q88 -87 93 -88Q97 -91 101 -78Q101 -96 106 -95Q111 -94 111 -78Q116 -92 120 -87Q123 -84 117 -70Q124 -81 128 -77Q133 -72 121 -55Q118 -46 106 -46Q99 -45 94 -55Z" stroke-width="4.2" fill="var(--clay)"/><path d="M100 -61Q106 -67 113 -63" fill="none" stroke-width="3.1"/></g>`:''}
+ <g class="${outer?'handDown':'innerArm'}"><path d="M72 2 Q88 31 ${outer?110:126} 19" fill="none"/>
+ <ellipse cx="${outer?111:126}" cy="18" rx="15.5" ry="14.5" fill="var(--clay)" stroke-width="4.2"/><path transform="translate(${outer?0:15} 0)" d="M104 13Q111 10 113 16" fill="none" stroke-width="3"/></g>
+ </g>`
+}
+return `<svg viewBox="0 0 280 386" aria-hidden="true">
+<defs>
+${b?'<pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><rect width="5" height="5" fill="#5e6877"/><path d="M0 0V5" stroke="#fcfcfc" stroke-width="2"/></pattern><pattern id="lead" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)"><rect width="4" height="4" fill="#414e5a"/><path d="M0 0V4" stroke="#aeb9bf" stroke-width="1.6"/></pattern>':''}
+<clipPath id="cup${s}"><path d="M-86 170Q0 182 86 170C66 250 -66 250 -86 170Z"/></clipPath>
+</defs>
+<g class="reply"><text x="142" y="57" text-anchor="middle" font-size="38">はいっ</text><path d="M64 41l-15 -8M72 31l-11 -12M214 39l14 -9M206 31l6 -12" stroke="var(--voice)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g transform="translate(140 38)"><ellipse cx="0" cy="258" rx="87" ry="8" fill="var(--shadow)"/>
+<g class="actor" stroke="var(--trim)" stroke-width="5.1" stroke-linejoin="round" stroke-linecap="round" fill="var(--clay)">
+${leg(-1)}${leg(1)}
+<rect x="-32" y="221" width="64" height="17" rx="6"/>
+${arm(-1)}${arm(1)}
+<g clip-path="url(#cup${s})"><rect x="-90" y="162" width="180" height="78" fill="white" stroke="none"/>
+<path d="M-66 168 Q-61 213 -41 231 M-22 171Q-16 218 -12 239M22 171Q16 218 12 239M66 168Q61 213 41 231" stroke="var(--stripe)" stroke-width="17" fill="none"/>
+</g>
+<path d="M-86 170C-68 250 68 250 86 170" fill="none"/>
+<path d="M-86 170C-84 75 84 75 86 170Q0 182 -86 170Z"/>
+<path d="M-87 170 Q0 183 87 170" stroke-width="11"/>
+<path d="M-87 170 Q0 183 87 170" stroke-width="4" stroke="#fffdf6"/>
+<path d="M21 125 Q31 118 38 122" fill="none"/>
+<g class="faceDown" fill="var(--trim)" stroke="none"><ellipse cx="-29" cy="141" rx="5.5" ry="6.6"/><ellipse cx="29" cy="141" rx="5.5" ry="6.6"/></g>
+<path d="M-37 143Q-29 130 -21 142M21 142Q30 130 38 143" class="faceUp" stroke-width="5" fill="none"/>
+<path class="closedSmile" d="M-9 154Q0 162 9 154" fill="none" stroke-width="4"/>
+<path class="openSmile" d="M-10 153Q0 157 10 153Q0 173 -10 153Z" fill="#f07661" stroke-width="3.4"/>
+<ellipse cx="-53" cy="153" rx="12.5" ry="6.5" stroke="none" fill="var(--cheek)"/><ellipse cx="53" cy="153" rx="12.5" ry="6.5" stroke="none" fill="var(--cheek)"/>
+<path d="M-58 155l3 -5m2 5l3 -5m99 5l3 -5m2 5l3 -5" stroke="var(--blush)" stroke-width="1.5"/>
+<g class="top"><ellipse class="yolk" cx="0" cy="75" rx="36" ry="26.5" fill="var(--yolk)"/>
+<path d="M-23 72Q-20 62 -7 59" stroke="var(--gleam)" stroke-width="5" fill="none"/>
+<path d="M26 78Q23 89 11 92" stroke="var(--edge)" stroke-width="3.5" fill="none"/></g></g></g>
+${b?`<g transform="translate(0 38)"><g class="shine" fill="#feaf05"><path d="M223 211q1 13 12 14q-11 0-12 14q0-12-11-14q11-1 11-14M249 198q0 9 7 9q-7 1-7 9q0-8-8-9q8 0 8-9"/></g>
+<g class="crayon" style="pointer-events:none" stroke-linejoin="round" stroke="#16273a" stroke-width="3">
+<path d="M99 234l13-26 78-58 15 20-79 59Z" fill="#eb4229"/><path d="M99 234l13-26 14 21Z" fill="#ffdcab"/><path d="M99 234l6-11 6 9Z" fill="#ed3d2c"/><path d="M125 206l65-48" stroke="#ffb888" stroke-width="4"/></g></g>`:''}
+</svg>
+<span class="ring">${b?'ノートのぼく':'机のぼく'}</span>`;
+};
+const kids=[...document.querySelectorAll('.kid')],stage=document.querySelector('#stage'),cue=document.querySelector('#call'),say=document.querySelector('#say'),next=document.querySelector('#next'),keys=document.querySelector('#keys');
+const steps=document.querySelector('#steps');
+document.querySelector('#book svg').innerHTML=Array.from({length:9},(_,i)=>'<g transform="translate(0 '+(i*29+18)+')"><circle cx="20" cy="0" r="4.8" fill="#293242"/><rect x="1" y="-3.4" rx="3" width="22" height="6.8" stroke="#20283b" stroke-width="1.8" fill="#9bafc0"/></g>').join('');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const keyTip=matchMedia('(hover:hover) and (pointer:fine)').matches?'キーボードなら 左は A、右は L。':'ひとりで両方でも、ふたりで片方ずつでも。';
+let round=0, pressed=0,complete=false,first=null,paintTimer;
+function label(){
+ kids.forEach((el,i)=>{
+   el.setAttribute('aria-label',(i?'右、ノートのぼく。':'左、机のぼく。')+(!i||stage.classList.contains('painted')?'赤いくつ':'灰色のくつ')+'。押してお返事。');
+   el.setAttribute('aria-pressed',String(!!(pressed&(1<<i))));
+ });
+}
+function speak(message){say.textContent=message}
+function setup(n,focus=false){
+ clearTimeout(paintTimer);round=n;pressed=0;complete=false;first=null;
+ stage.classList.toggle('painted',n===2);
+ kids.forEach(k=>k.classList.remove('on','look'));
+ label();
+ steps.setAttribute('aria-label','全３回の'+(round+1)+'回目');
+ [...steps.children].forEach((v,i)=>v.className=i===round?'active':i<round?'done':'');
+ cue.textContent=n?'赤いくつの子ー。':'たまごごはんくーん。';
+ keys.textContent=n===0?keyTip:n===1?'よく見てね。':'今度は、だれが返事する？';
+ speak(n===0?'ふたりとも、同じ名前だよ。\n呼ばれた子の絵を押してね。':n===1?'呼ばれた子だけ、手を上げて。':'もう一度、くつを見てみて。');
+ keys.hidden=false;next.hidden=true;
+ if(focus)cue.focus({preventScroll:true});
+}
+function showNext(caption){
+ next.textContent=caption;next.hidden=false;keys.hidden=true;
+}
+function answer(i){
+ if(complete || (pressed&(1<<i)))return;
+ if(round===1&&i===1){
+   kids[1].classList.add('look');
+   speak('あっ。ぼくのくつ、まだ灰色だった。\n赤いくつの子は、どっちかな。');return;
+ }
+ kids[i].classList.add('on');pressed|=1<<i;label();
+ if(round===1){
+    complete=true;kids[1].classList.remove('look');
+    speak('はいっ！\n……あれ、ノートのほうから、');
+    function paint(){
+      stage.classList.add('painted');label();
+      speak('しゃっ、しゃっ、しゃっ。\nノートのほうから、色えんぴつの音。');
+      if(reduced.matches)showNext('もう一度、呼んでみる');
+      else paintTimer=setTimeout(()=>showNext('もう一度、呼んでみる'),950);
+    }
+    if(reduced.matches)paint();else paintTimer=setTimeout(paint,540);
+    return;
+ }
+ if(pressed!==3){first=performance.now();speak('はいっ！\n……あれ、もうひとりは？');return;}
+ complete=true;
+ if(round===0){
+   speak(performance.now()-first<=240?'はいっ！　はいっ！\nふたりの返事が、ひとつに聞こえた。':'はいっ！　……はいっ！\nふたりともしっかり手を上げました。');
+   showNext('つぎのひと声');
+ }else{
+   speak('「……いま、ぬったでしょ」\n「うん。また、いっしょに返事したくて」');
+   showNext('もう一回あそぶ');
+ }
+}
+kids.forEach((el,i)=>{
+  el.innerHTML=make(el.dataset.side);
+  el.addEventListener('click',()=>answer(i));
+  el.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'&&ev.button===0){ev.preventDefault();answer(i)}});
+});
+next.onclick=()=>{if(complete&&!next.hidden)setup((round+1)%3,true)};
+document.querySelector('#reset').onclick=()=>setup(0,true);
+document.addEventListener('keydown',ev=>{
+ if(ev.repeat||ev.metaKey||ev.altKey||ev.ctrlKey||ev.isComposing)return;
+ if(ev.code==='KeyA'||ev.code==='KeyL'){ev.preventDefault();answer(ev.code==='KeyA'?0:1)}
+});
+setup(0);
+</script>
+</body>
+</html>
